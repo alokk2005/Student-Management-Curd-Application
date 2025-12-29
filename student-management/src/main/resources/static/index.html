@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subject Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 30px;
+        }
+
+        h2, h3 {
+            color: #333;
+        }
+
+        /* Form box */
+        form {
+            background: #ffffff;
+            padding: 20px;
+            width: 350px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        hr {
+            margin: 30px 0;
+        }
+
+        /* Table */
+        table {
+            width: 60%;
+            background: white;
+            border-collapse: collapse;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Subject Management System</h2>
+
+<!-- FORM -->
+<form id="form">
+    Subject Code:
+    <input type="text" id="subjectCode" required>
+
+    Subject Name:
+    <input type="text" id="subjectName" required>
+
+    <button type="submit">Add Subject</button>
+</form>
+
+<hr>
+
+<!-- SUBJECT LIST -->
+<h3>Subject List</h3>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Subject Code</th>
+        <th>Subject Name</th>
+    </tr>
+    </thead>
+    <tbody id="subjectTable"></tbody>
+</table>
+
+<script>
+    const API_URL = "http://localhost:8094/subjects";
+
+    document.addEventListener("DOMContentLoaded", loadSubjects);
+
+    document.getElementById("form").addEventListener("submit", async e => {
+        e.preventDefault();
+
+        await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                subjectCode: subjectCode.value,
+                subjectName: subjectName.value
+            })
+        });
+
+        alert("Subject Added Successfully");
+
+        subjectCode.value = "";
+        subjectName.value = "";
+
+        loadSubjects();
+    });
+
+    async function loadSubjects() {
+        const response = await fetch(API_URL);
+        const subjects = await response.json();
+
+        const table = document.getElementById("subjectTable");
+        table.innerHTML = "";
+
+        subjects.forEach(s => {
+            table.innerHTML += `
+                <tr>
+                    <td>${s.id}</td>
+                    <td>${s.subjectCode}</td>
+                    <td>${s.subjectName}</td>
+                </tr>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
